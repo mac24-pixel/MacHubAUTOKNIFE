@@ -1,0 +1,232 @@
+local v1 = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local v2 = v1:CreateWindow({
+    Name = "MacHUB Beta Testing!",
+    LoadingTitle = "MacHUB | Knife Throwing",
+    LoadingSubtitle = "By @Mac! & @macHub",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "MACConfig",
+        FileName = "KnifeThrow"
+    },
+    Discord = { Enabled = false },
+    KeySystem = false,
+})
+
+local v3 = v2:CreateTab("Throw")
+
+local v4 = false
+local v5 = false
+local v6 = false
+local v7 = 175
+local v8 = 500
+
+local v9 = game:GetService("Players")
+local v10 = game:GetService("Workspace")
+local v11 = game:GetService("ReplicatedStorage")
+
+local function v12()
+    local v13 = v11:FindFirstChild("Remotes")
+    return v13 and v13:FindFirstChild("KnifeKill")
+end
+
+local function v14()
+    local v15 = v9.LocalPlayer.Character
+    if not v15 then return nil, nil, nil end
+    for v16, v17 in ipairs(v15:GetChildren()) do
+        local v18 = v17:FindFirstChild("Throw")
+        local v19 = v17:FindFirstChild("Handle")
+        if v18 and v19 and v19:IsA("BasePart") then
+            return v17, v18, v19
+        end
+    end
+    return nil, nil, nil
+end
+
+local function v20()
+    local v21 = v9.LocalPlayer:FindFirstChild("Backpack")
+    local v22 = v9.LocalPlayer.Character
+    if not v21 or not v22 then return end
+    for v23, v24 in ipairs(v21:GetChildren()) do
+        if v24:FindFirstChild("Throw") and v24:FindFirstChild("Handle") then
+            if v24:IsA("Tool") then
+                local v25 = v22:FindFirstChildOfClass("Humanoid")
+                if v25 then
+                    pcall(function() v25:EquipTool(v24) end)
+                end
+            else
+                pcall(function() v24.Parent = v22 end)
+            end
+            return
+        end
+    end
+end
+
+local function v26()
+    local v27 = v9.LocalPlayer.Character
+    if not v27 then return end
+    local v28 = v9.LocalPlayer:FindFirstChild("Backpack")
+    if not v28 then return end
+    for v29, v30 in ipairs(v27:GetChildren()) do
+        if v30:FindFirstChild("Throw") and v30:FindFirstChild("Handle") then
+            pcall(function() v30.Parent = v28 end)
+            return
+        end
+    end
+end
+
+local function v31()
+    local v32 = v9.LocalPlayer:GetAttribute("Team")
+    if not v32 then return {} end
+    local v33 = {}
+    for v34, v35 in ipairs(v9:GetPlayers()) do
+        if v35 ~= v9.LocalPlayer and v35:GetAttribute("Team") ~= v32 and v35.Character and v35.Character:FindFirstChild("HumanoidRootPart") then
+            table.insert(v33, v35)
+        end
+    end
+    return v33
+end
+
+local function v36(v37, v38)
+    local v39 = v9.LocalPlayer.Character
+    if not v39 or not v39:FindFirstChild("HumanoidRootPart") then return nil end
+    local v40 = v39.HumanoidRootPart.Position
+    local v41 = nil
+    local v42 = v37
+    for v43, v44 in ipairs(v38) do
+        local v45 = v44.Character:FindFirstChild("HumanoidRootPart")
+        if v45 then
+            local v46 = (v45.Position - v40).Magnitude
+            if v46 <= v42 then
+                v41 = v44
+                v42 = v46
+            end
+        end
+    end
+    return v41
+end
+
+local function v47(v48, v49, v50)
+    local v51 = v50.Character and v50.Character:FindFirstChild("HumanoidRootPart")
+    if not v51 then return end
+
+    local v52 = v49.Position
+    if v52 == Vector3.zero then return end
+
+    local v53 = v51.Position
+    local v54 = v51.AssemblyLinearVelocity
+    local v55 = v51.AssemblyAngularVelocity
+    local v56 = v51.CFrame.LookVector
+
+    local v57 = v9.LocalPlayer:GetNetworkPing() / 1000
+    local v58 = (v53 - v52).Magnitude
+    if v58 < 0.1 then return end
+    local v59 = v58 / v7 + v57
+
+    local v60 = v53 + v54 * v59 + v55:Cross(v56) * 0.5
+    local v61 = CFrame.lookAt(v52, v60)
+
+    pcall(function()
+        v48:FireServer(v61, v60)
+    end)
+end
+
+local function v62(v63)
+    if not v63.Character or not v63.Character:FindFirstChild("HumanoidRootPart") then return end
+    local v64 = v9.LocalPlayer.Character
+    if not v64 or not v64:FindFirstChild("HumanoidRootPart") then return end
+
+    local v65 = (v63.Character.HumanoidRootPart.Position - v64.HumanoidRootPart.Position).Magnitude
+    if v65 > v8 then return end
+
+    local v66 = RaycastParams.new()
+    v66.FilterType = Enum.RaycastFilterType.Blacklist
+    v66.FilterDescendantsInstances = {v64}
+    local v67 = v10:Raycast(v64.HumanoidRootPart.Position, (v63.Character.HumanoidRootPart.Position - v64.HumanoidRootPart.Position).Unit * v65, v66)
+    if v67 and not v67.Instance:IsDescendantOf(v63.Character) then return end
+
+    local v68 = v12()
+    if v68 then
+        pcall(function()
+            v68:FireServer(v63, v63)
+        end)
+    end
+end
+
+local function v69()
+    local v70, v71, v72 = v14()
+    if not v72 then
+        if v5 then
+            v20()
+        end
+        return false
+    end
+    for v73 = 1, 20 do
+        if v72 and v72.Position ~= Vector3.zero then
+            return true
+        end
+        task.wait(0.05)
+        v70, v71, v72 = v14()
+    end
+    return v72 ~= nil and v72.Position ~= Vector3.zero
+end
+
+v3:CreateSlider({
+    Name = "Detect dist for Knife Throw",
+    Range = {1, math.huge},
+    Increment = 1,
+    CurrentValue = 500,
+    Callback = function(v74)
+        v8 = v74
+    end,
+})
+
+v3:CreateToggle({
+    Name = "Auto Equip (Knife)",
+    CurrentValue = false,
+    Callback = function(v75)
+        v5 = v75
+    end,
+})
+
+v3:CreateToggle({
+    Name = "Auto UnEquip (Knife)",
+    CurrentValue = false,
+    Callback = function(v76)
+        v6 = v76
+    end,
+})
+
+v3:CreateToggle({
+    Name = "Auto Knife Throw",
+    CurrentValue = false,
+    Callback = function(v77)
+        v4 = v77
+        if v77 then
+            task.spawn(function()
+                while v4 do
+                    task.wait(0.1)
+                    pcall(function()
+                        local v78 = v31()
+                        if #v78 == 0 then return end
+
+                        local v79 = v36(v8, v78)
+                        if not v79 then return end
+
+                        if not v69() then return end
+
+                        local v80, v81, v82 = v14()
+                        if not v81 or not v82 then return end
+
+                        v47(v81, v82, v79)
+                        v62(v79)
+
+                        if v6 then
+                            v26()
+                        end
+                    end)
+                end
+            end)
+        end
+    end,
+})
